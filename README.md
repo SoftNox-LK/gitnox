@@ -6,22 +6,34 @@ Developed by SoftNox.
 
 ## Install
 
-Published package:
+Windows, in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/SoftNox-LK/gitnox/main/install.ps1 | iex
+```
+
+macOS or Linux:
+
+```bash
+curl -LsSf https://raw.githubusercontent.com/SoftNox-LK/gitnox/main/install.sh | sh
+```
+
+Close that window, open a new one, and run `gitnox`.
+
+If `pipx` is already installed, this is enough:
 
 ```bash
 pipx install gitnox
-gitnox
 ```
 
-From this repository:
+Python 3.9 or newer is required. The same command works in Terminal, PowerShell, and Windows Terminal. There is no separate window.
+
+From a checkout of this repository:
 
 ```bash
 cd gitnox
 pipx install .
-gitnox
 ```
-
-Requires Python 3.9+. The same command works in Terminal, PowerShell, and Windows Terminal. There is no separate window.
 
 ## First launch
 

@@ -17,6 +17,22 @@ The shell then lists your repositories and opens the prompt. You do not have to 
 
 ## Install
 
+Windows, in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/SoftNox-LK/gitnox/main/install.ps1 | iex
+```
+
+macOS or Linux:
+
+```bash
+curl -LsSf https://raw.githubusercontent.com/SoftNox-LK/gitnox/main/install.sh | sh
+```
+
+Close that window, open a new one, and run `gitnox`.
+
+If `pipx` is already installed:
+
 ```bash
 pipx install gitnox
 ```
@@ -25,7 +41,6 @@ From a checkout of this repository:
 
 ```bash
 pipx install .
-gitnox
 ```
 
 Requires Python 3.9+.
