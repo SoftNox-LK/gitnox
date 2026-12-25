@@ -138,7 +138,11 @@ class GitNoxShell(cmd.Cmd):
 
     def _prompt(self) -> str:
         plain = self._prompt_text()
-        if not sys.stdout.isatty():
+        if not sys.stdout.isatty() or os.name == "nt":
+            return plain
+        try:
+            import readline  # noqa: F401
+        except Exception:
             return plain
         if self.username:
             who = _safe_login(self.username)
