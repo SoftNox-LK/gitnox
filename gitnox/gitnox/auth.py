@@ -12,12 +12,54 @@ import hashlib
 import json
 import os
 import secrets
+import sys
 import threading
 from pathlib import Path
 from typing import Any, Optional
 
 SERVICE_NAME = "gitnox"
 ACCOUNT_NAME = "github_pat"
+
+_CERT_ENV_VARS = ("SSL_CERT_FILE", "SSL_CERT_DIR", "REQUESTS_CA_BUNDLE", "CURL_CA_BUNDLE")
+
+
+def ignore_broken_cert_paths() -> None:
+    """Drop CA-bundle variables that point at a missing file.
+
+    PostgreSQL's Windows installer sets these to a certificate path that is
+    often not there. Python then refuses every HTTPS call, including token
+    validation. A path that really exists is left alone.
+    """
+    for name in _CERT_ENV_VARS:
+        value = os.environ.get(name)
+        if not value:
+            continue
+        if os.path.isfile(value) or os.path.isdir(value):
+            continue
+        os.environ.pop(name, None)
+    _repair_requests_ca_bundle()
+
+
+def _repair_requests_ca_bundle() -> None:
+    if "requests" not in sys.modules:
+        return
+    try:
+        import certifi
+    except Exception:
+        return
+    good = certifi.where()
+    for module_name in ("requests.certs", "requests.utils"):
+        module = sys.modules.get(module_name)
+        if module is None:
+            continue
+        current = getattr(module, "DEFAULT_CA_BUNDLE_PATH", None)
+        if current and not os.path.isfile(str(current)):
+            module.DEFAULT_CA_BUNDLE_PATH = good
+
+
+ignore_broken_cert_paths()
+
+
 def config_dir() -> Path:
     return Path.home() / ".gitnox"
 
@@ -672,9 +714,10 @@ def poll_device_flow(client_id: str, device_code: str) -> str:
 
 def validate_token(token: str) -> str:
     """Return the GitHub login for ``token`` or raise ``AuthError``."""
-    token = (token or "").strip()
+    token = (token or "").strip().strip('"').strip("'")
     if not token:
         raise AuthError("No token provided.", kind="auth")
+    ignore_broken_cert_paths()
     try:
         from github import Auth, Github
         from github.GithubException import BadCredentialsException, GithubException

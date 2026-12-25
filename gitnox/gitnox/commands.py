@@ -64,6 +64,9 @@ class RepoSettings:
 def _client(token: str):
     from github import Auth, Github
 
+    from gitnox.auth import ignore_broken_cert_paths
+
+    ignore_broken_cert_paths()
     return Github(
         auth=Auth.Token(token),
         timeout=20,

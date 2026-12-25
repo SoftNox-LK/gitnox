@@ -452,14 +452,15 @@ class GitNoxShell(cmd.Cmd):
         self.console.print()
         self.console.print(
             Panel(
-                "Paste a personal access token, then press Enter.\n"
-                "Scopes: repo and delete_repo. The token is hidden.",
+                "Paste the token and press Enter.\n"
+                "It stays visible so Windows does not drop the paste.\n"
+                "Scopes: repo and delete_repo.",
                 title="Access token",
                 border_style="cyan",
                 padding=(1, 2),
             )
         )
-        token = self._read_secret("Access token: ")
+        token = self._read_line("Access token: ")
         if token is None:
             return False
         token = token.strip()
@@ -503,7 +504,7 @@ class GitNoxShell(cmd.Cmd):
         self.console.print(url, style="cyan")
         if not _open_browser(url):
             self._dim("Could not open a browser. Open the link yourself.")
-        pasted = self._read_secret("Paste the updated token: ")
+        pasted = self._read_line("Paste the updated token: ")
         if pasted is None or not pasted.strip():
             self._warn("No token pasted.")
             return
@@ -1069,14 +1070,8 @@ class GitNoxShell(cmd.Cmd):
             inline = bool(parts)
             token = parts[0] if parts else ""
             if not token:
-                try:
-                    token = getpass.getpass("GitHub PAT: ")
-                except EOFError:
-                    self.console.print()
-                    self._warn("Login cancelled.")
-                    return
-                except KeyboardInterrupt:
-                    self.console.print()
+                token = self._read_line("GitHub PAT: ")
+                if token is None:
                     self._warn("Login cancelled.")
                     return
             token = token.strip()
