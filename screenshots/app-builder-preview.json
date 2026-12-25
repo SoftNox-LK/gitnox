@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "gitnox",
+      "hasCanvas": false,
+      "bodyTextLen": 2393,
+      "bodyTextHash": "68aeee86dd3ae8190c085be69bcca5e73c15fde44a374f909a1ec66eff82ef82",
+      "bodyTextPrefix": "GITHUB SHELL gitnox The first time, choose Login or paste an acc",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "gitnox",
+      "hasCanvas": false,
+      "bodyTextLen": 2393,
+      "bodyTextHash": "68aeee86dd3ae8190c085be69bcca5e73c15fde44a374f909a1ec66eff82ef82",
+      "bodyTextPrefix": "GITHUB SHELL gitnox The first time, choose Login or paste an acc",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-preview.json"
+}

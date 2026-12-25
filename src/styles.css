@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --color-bg: #14160f;
+  --color-surface: #1c2016;
+  --color-surface-2: #262b1e;
+  --color-fg: #efe8d6;
+  --color-muted: #a39b86;
+  --color-accent: #d6f25c;
+  --color-accent-ink: #1a2208;
+  --color-copper: #e07a3d;
+  --color-danger: #e85d4c;
+  --color-line: #34392b;
+  --radius-shell: 1.25rem;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  html,
+  body {
+    background: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+  }
+
+  body {
+    min-height: 100vh;
+  }
+}
+
+.term-frame {
+  height: min(68dvh, 40rem);
+  min-height: 22rem;
+  overflow: hidden;
+}
+
+.term-frame .xterm {
+  height: 100%;
+  padding: 0.85rem 0.35rem 0.35rem;
+}
+
+.term-frame .xterm-viewport {
+  background-color: transparent !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .term-frame .xterm-cursor-layer {
+    animation: none !important;
+  }
+}
