@@ -391,6 +391,7 @@ def set_pin(pin: str) -> None:
     current = _read_config()
     current["pin_salt"] = salt
     current["pin_hash"] = digest
+    current.pop("pin_fails", None)
     _write_config(current)
 
 
@@ -409,6 +410,26 @@ def check_pin(pin: str) -> bool:
     except ValueError:
         return False
     return secrets.compare_digest(check, digest)
+
+
+def pin_failures() -> int:
+    raw = _read_config().get("pin_fails")
+    try:
+        count = int(raw)
+    except (TypeError, ValueError):
+        return 0
+    return count if count > 0 else 0
+
+
+def set_pin_failures(count: int) -> None:
+    current = _read_config()
+    if count <= 0:
+        if "pin_fails" not in current:
+            return
+        current.pop("pin_fails", None)
+    else:
+        current["pin_fails"] = int(count)
+    _write_config(current)
 
 
 def clear_pin() -> None:

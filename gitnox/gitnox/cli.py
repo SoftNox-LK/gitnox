@@ -38,11 +38,13 @@ from gitnox.auth import (
     has_confirm_phrase,
     has_pin,
     load_repo_cache,
+    pin_failures,
     poll_device_flow,
     save_repo_cache,
     save_token,
     set_confirm_phrase,
     set_pin,
+    set_pin_failures,
     start_device_flow,
     storage_hint,
     token_fix_steps,
@@ -270,13 +272,17 @@ class GitNoxShell(cmd.Cmd):
         self.console.print(
             Panel(
                 f"Enter the 4-digit PIN for [bold]{who}[/]. Each digit shows as *.\n"
-                "[dim]Type login to sign in as someone else. exit closes gitnox.[/]",
+                "[dim]Three wrong PINs sign you out. Type login to sign in as someone else. exit closes gitnox.[/]",
                 title="gitnox",
                 subtitle="SoftNox",
                 border_style="cyan",
                 padding=(1, 2),
             )
         )
+        tries_left = 3 - pin_failures()
+        if tries_left <= 0:
+            self._lock_out_pin()
+            return "quit"
         while True:
             try:
                 pin = self._read_masked("PIN: ")
@@ -292,9 +298,35 @@ class GitNoxShell(cmd.Cmd):
             if text.lower() == "login":
                 return "switch"
             if check_pin(text):
+                try:
+                    set_pin_failures(0)
+                except Exception:
+                    pass
                 self._ok(f"PIN accepted for {login}.")
                 return "ok"
-            self._err("Wrong PIN.")
+            tries_left -= 1
+            try:
+                set_pin_failures(3 - tries_left)
+            except Exception:
+                pass
+            if tries_left <= 0:
+                self._lock_out_pin()
+                return "quit"
+            noun = "try" if tries_left == 1 else "tries"
+            self._err(f"Wrong PIN. {tries_left} {noun} left.")
+
+    def _lock_out_pin(self) -> None:
+        """Drop the saved sign-in after repeated wrong PINs."""
+        try:
+            clear_token()
+        except Exception as exc:
+            self._warn(f"Could not clear the saved sign-in: {exc}")
+        self.username = None
+        self.repo = None
+        self.path = ""
+        self.entry_cache = []
+        self._err("Wrong PIN. Signed out.")
+        self._warn("Too many wrong PINs. The next launch asks you to sign in again.")
 
     def _choose_pin(self) -> bool:
         while True:
